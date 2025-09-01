@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VisionScan Pro - Advanced Eye Assessment</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --primary-green: #00d4aa;
+      --secondary-green: #26de81;
+      --dark-green: #00a085;
+      --accent-cyan: #00e5ff;
+      --clinical-white: #ffffff;
+      --soft-gray: #f8fafb;
+      --medium-gray: #e1e8ed;
+      --text-dark: #1a2332;
+      --text-light: #64748b;
+      --success-green: #10b981;
+      --warning-amber: #f59e0b;
+      --danger-red: #ef4444;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, var(--soft-gray) 0%, #e8f5e8 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 20%, rgba(0, 212, 170, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(0, 229, 255, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 40% 60%, rgba(38, 222, 129, 0.05) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      background: var(--clinical-white);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.08),
+        0 0 0 1px rgba(0, 212, 170, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      max-width: 700px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-green), var(--accent-cyan), var(--secondary-green));
+      border-radius: 24px 24px 0 0;
+    }
+
+    h1 {
+      color: var(--text-dark);
+      font-size: 2.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--primary-green), var(--accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--text-light);
+      margin-bottom: 35px;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 25px 0;
+      padding: 20px;
+      background: var(--soft-gray);
+      border-radius: 16px;
+      border: 1px solid var(--medium-gray);
+    }
+
+    .step {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--medium-gray);
+      margin: 0 8px;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .step::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: transparent;
+      transition: all 0.3s ease;
+    }
+
+    .step.active {
+      background: var(--primary-green);
+      transform: scale(1.2);
+      box-shadow: 0 0 20px rgba(0, 212, 170, 0.4);
+    }
+
+    .step.active::after {
+      background: var(--clinical-white);
+    }
+
+    .step.completed {
+      background: var(--success-green);
+      transform: scale(1.1);
+    }
+
+    .step.completed::after {
+      content: '✓';
+      background: transparent;
+      color: var(--clinical-white);
+      font-size: 10px;
+      font-weight: bold;
+      width: auto;
+      height: auto;
+    }
+
+    .test-section {
+      margin: 25px 0;
+      padding: 35px;
+      border-radius: 20px;
+      background: var(--clinical-white);
+      border: 2px solid var(--medium-gray);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .test-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary-green), var(--secondary-green));
+    }
+
+    .test-section h3 {
+      color: var(--text-dark);
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .test-letter {
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin: 40px 0;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none;
+      position: relative;
+    }
+
+    .test-letter::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary-green), var(--accent-cyan));
+      border-radius: 1px;
+    }
+
+    .progress-container {
+      background: var(--soft-gray);
+      padding: 20px;
+      border-radius: 16px;
+      margin: 25px 0;
+      border: 1px solid var(--medium-gray);
+    }
+
+    .progress-label {
+      font-size: 0.9rem;
+      color: var(--text-light);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: var(--medium-gray);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary-green), var(--secondary-green));
+      width: 0%;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 6px;
+      position: relative;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .btn {
+      background: var(--clinical-white);
+      color: var(--primary-green);
+      border: 2px solid var(--primary-green);
+      padding: 16px 32px;
+      margin: 12px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn:hover {
+      background: var(--primary-green);
+      color: var(--clinical-white);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(0, 212, 170, 0.25);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.2), transparent);
+      transition: left 0.6s;
+    }
+
+    .btn:hover::before {
+      left: 100%;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+      color: var(--clinical-white);
+      border: none;
+      box-shadow: 0 8px 20px rgba(0, 212, 170, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--dark-green), var(--primary-green));
+      box-shadow: 0 12px 28px rgba(0, 212, 170, 0.4);
+    }
+
+    .result {
+      margin-top: 25px;
+      padding: 24px;
+      border-radius: 16px;
+      font-size: 1.1rem;
+      font-weight: 500;
+      transition: all 0.4s ease;
+      border: 2px solid transparent;
+    }
+
+    .result.success {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(34, 197, 94, 0.05));
+      color: var(--success-green);
+      border-color: rgba(16, 185, 129, 0.2);
+    }
+
+    .result.warning {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(251, 191, 36, 0.05));
+      color: var(--warning-amber);
+      border-color: rgba(245, 158, 11, 0.2);
+    }
+
+    .astigmatism-test {
+      display: none;
+      margin-top: 30px;
+      animation: slideInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes slideInUp {
+      from { 
+        opacity: 0; 
+        transform: translateY(30px); 
+      }
+      to { 
+        opacity: 1; 
+        transform: translateY(0); 
+      }
+    }
+
+    .canvas-container {
+      display: flex;
+      justify-content: center;
+      margin: 25px 0;
+      padding: 20px;
+      background: var(--soft-gray);
+      border-radius: 16px;
+      border: 1px solid var(--medium-gray);
+    }
+
+    canvas {
+      border: 3px solid var(--primary-green);
+      border-radius: 50%;
+      box-shadow: 
+        0 15px 35px rgba(0, 212, 170, 0.15),
+        0 0 0 8px rgba(0, 212, 170, 0.05);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      background: var(--clinical-white);
+    }
+
+    canvas:hover {
+      transform: scale(1.02);
+      box-shadow: 
+        0 20px 45px rgba(0, 212, 170, 0.2),
+        0 0 0 12px rgba(0, 212, 170, 0.08);
+    }
+
+    .instruction {
+      background: linear-gradient(135deg, rgba(0, 212, 170, 0.08), rgba(0, 229, 255, 0.05));
+      padding: 20px;
+      border-radius: 16px;
+      margin: 20px 0;
+      color: var(--text-dark);
+      border: 1px solid rgba(0, 212, 170, 0.15);
+      font-weight: 500;
+    }
+
+    .letter-size-display {
+      font-size: 0.95rem;
+      color: var(--text-light);
+      margin: 15px 0;
+      padding: 8px 16px;
+      background: var(--soft-gray);
+      border-radius: 8px;
+      border: 1px solid var(--medium-gray);
+      display: inline-block;
+      font-weight: 500;
+    }
+
+    .tech-grid {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        linear-gradient(rgba(0, 212, 170, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 170, 0.03) 1px, transparent 1px);
+      background-size: 20px 20px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .scan-animation {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scan-animation::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.1), transparent);
+      animation: scan 3s infinite;
+    }
+
+    @keyframes scan {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    .medical-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+      color: var(--clinical-white);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0, 212, 170, 0.2);
+    }
+
+    .test-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid var(--soft-gray);
+    }
+
+    .test-number {
+      background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+      color: var(--clinical-white);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 12px rgba(0, 212, 170, 0.2);
+    }
+
+    .pulse-glow {
+      animation: pulseGlow 2s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { 
+        box-shadow: 0 0 20px rgba(0, 212, 170, 0.3);
+      }
+      50% { 
+        box-shadow: 0 0 30px rgba(0, 229, 255, 0.5);
+      }
+    }
+
+    .icon {
+      font-size: 1.2rem;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .disclaimer {
+      margin-top: 25px;
+      padding: 20px;
+      background: linear-gradient(135deg, rgba(0, 212, 170, 0.05), rgba(0, 229, 255, 0.03));
+      border-radius: 16px;
+      border: 1px solid rgba(0, 212, 170, 0.1);
+      font-size: 0.9rem;
+      color: var(--text-light);
+      line-height: 1.5;
+    }
+
+    .final-summary {
+      background: linear-gradient(135deg, var(--soft-gray), rgba(0, 212, 170, 0.02));
+      border: 2px solid var(--primary-green);
+      border-radius: 20px;
+      padding: 30px;
+      margin: 25px 0;
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--medium-gray);
+    }
+
+    .summary-item:last-child {
+      border-bottom: none;
+    }
+
+    .summary-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .status-good {
+      color: var(--success-green);
+    }
+
+    .status-concern {
+      color: var(--warning-amber);
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 25px;
+        margin: 10px;
+      }
+      
+      h1 {
+        font-size: 2.2rem;
+      }
+      
+      .btn {
+        padding: 14px 28px;
+        font-size: 0.95rem;
+        margin: 8px;
+      }
+
+      .test-section {
+        padding: 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="tech-grid"></div>
+    
+    <div class="medical-badge">
+      <span>🏥</span>
+      Clinical Grade Assessment
+    </div>
+    
+    <h1>VisionScan Pro</h1>
+    <p class="subtitle">Advanced Digital Eye Assessment Platform</p>
+    
+    <div class="step-indicator">
+      <div class="step active" id="step1"></div>
+      <div class="step" id="step2"></div>
+      <div class="step" id="step3"></div>
+    </div>
+
+    <!-- Visual Acuity Test -->
+    <div id="test-area" class="test-section scan-animation">
+      <div class="test-header">
+        <div class="test-number">1</div>
+        <h3>Visual Acuity Assessment</h3>
+      </div>
+      
+      <div class="instruction">
+        <strong>Clinical Protocol:</strong> Position yourself 20 inches (50cm) from the display. Focus on the letter below and determine if you can identify it clearly without strain.
+      </div>
+      
+      <div class="progress-container">
+        <div class="progress-label">Assessment Progress</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress"></div>
+        </div>
+      </div>
+      
+      <p class="test-letter pulse-glow" id="letter">E</p>
+      <p class="letter-size-display" id="size-display">Current size: 20/20 equivalent</p>
+      
+      <button class="btn btn-primary" onclick="canRead()">
+        <span class="icon">✅</span>Clear & Readable
+      </button>
+      <button class="btn" onclick="cantRead()">
+        <span class="icon">⚠️</span>Unclear/Blurry
+      </button>
+    </div>
+    
+    <div id="result" class="result"></div>
+
+    <!-- Astigmatism Test -->
+    <div id="astigmatism-test" class="astigmatism-test test-section">
+      <div class="test-header">
+        <div class="test-number">2</div>
+        <h3>Astigmatism Detection Protocol</h3>
+      </div>
+      
+      <div class="instruction">
+        <strong>Observation Instructions:</strong> Examine the radial line pattern below. All lines should appear equally dark and sharp. Variations in darkness or clarity may indicate corneal irregularities.
+      </div>
+      
+      <div class="canvas-container">
+        <canvas id="circleLines" width="280" height="280"></canvas>
+      </div>
+      
+      <button class="btn btn-primary" onclick="astigYes()">
+        <span class="icon">✅</span>All Lines Uniform
+      </button>
+      <button class="btn" onclick="astigNo()">
+        <span class="icon">🔍</span>Lines Vary in Clarity
+      </button>
+      <div id="astig-result" class="result"></div>
+    </div>
+
+    <!-- Final Results -->
+    <div id="final-results" style="display: none;" class="test-section">
+      <div class="test-header">
+        <div class="test-number">3</div>
+        <h3>Comprehensive Assessment Report</h3>
+      </div>
+      
+      <div class="final-summary" id="summary"></div>
+      
+      <div class="disclaimer">
+        <strong>⚕️ Medical Disclaimer:</strong> This digital screening tool provides preliminary assessments only. Results should not replace professional eye examinations. Consult a licensed optometrist or ophthalmologist for comprehensive vision care and accurate diagnosis.
+      </div>
+      
+      <button class="btn btn-primary" onclick="restartTest()">
+        <span class="icon">🔄</span>New Assessment
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let size = 50;
+    let step = 7;
+    let currentStep = 1;
+    let testResults = {
+      acuity: null,
+      astigmatism: null
+    };
+    
+    const letters = ['E', 'F', 'P', 'T', 'O', 'Z', 'L', 'C', 'D', 'N'];
+    let letterIndex = 0;
+    
+    const sizeLabels = {
+      50: "20/20 equivalent",
+      43: "20/25 equivalent", 
+      36: "20/30 equivalent",
+      29: "20/40 equivalent",
+      22: "20/50 equivalent",
+      15: "20/70 equivalent",
+      8: "20/100 equivalent"
+    };
+
+    function updateProgress() {
+      const progress = ((50 - size) / 42) * 100;
+      document.getElementById("progress").style.width = Math.min(progress, 100) + "%";
+    }
+
+    function updateSteps(step) {
+      for (let i = 1; i <= 3; i++) {
+        const stepEl = document.getElementById(`step${i}`);
+        stepEl.classList.remove('active', 'completed');
+        if (i < step) stepEl.classList.add('completed');
+        else if (i === step) stepEl.classList.add('active');
+      }
+    }
+
+    function canRead() {
+      if (size > 8) {
+        size -= step;
+        letterIndex = (letterIndex + 1) % letters.length;
+        
+        const letterEl = document.getElementById("letter");
+        const sizeEl = document.getElementById("size-display");
+        
+        letterEl.style.opacity = "0.4";
+        letterEl.style.transform = "scale(0.8)";
+        
+        setTimeout(() => {
+          letterEl.textContent = letters[letterIndex];
+          letterEl.style.fontSize = size + "px";
+          sizeEl.textContent = `Current size: ${sizeLabels[size] || "Very small text"}`;
+          letterEl.style.opacity = "1";
+          letterEl.style.transform = "scale(1)";
+        }, 200);
+        
+        updateProgress();
+      } else {
+        testResults.acuity = 'excellent';
+        showResult("🎉 <strong>Exceptional Visual Acuity</strong><br>No refractive correction indicated", 'success');
+        setTimeout(showAstigTest, 2000);
+      }
+    }
+
+    function cantRead() {
+      let acuityLevel, message;
+      
+      if (size >= 36) {
+        acuityLevel = 'significant';
+        message = "⚠️ <strong>Significant Vision Impairment</strong><br>Immediate professional evaluation recommended";
+      } else if (size >= 29) {
+        acuityLevel = 'moderate';
+        message = "📊 <strong>Moderate Vision Concerns</strong><br>Corrective lenses likely beneficial";
+      } else if (size >= 22) {
+        acuityLevel = 'mild';
+        message = "🔍 <strong>Mild Vision Changes</strong><br>Consider routine eye examination";
+      } else {
+        acuityLevel = 'minimal';
+        message = "✅ <strong>Good Visual Performance</strong><br>Minor refinement may help";
+      }
+      
+      testResults.acuity = acuityLevel;
+      showResult(message, acuityLevel === 'significant' ? 'warning' : 'success');
+      setTimeout(showAstigTest, 2000);
+    }
+
+    function showResult(message, type) {
+      const resultEl = document.getElementById("result");
+      resultEl.innerHTML = message;
+      resultEl.className = `result ${type}`;
+      resultEl.style.opacity = "0";
+      resultEl.style.display = "block";
+      
+      setTimeout(() => {
+        resultEl.style.opacity = "1";
+      }, 100);
+    }
+
+    function showAstigTest() {
+      currentStep = 2;
+      updateSteps(currentStep);
+      document.getElementById("astigmatism-test").style.display = "block";
+      document.getElementById("astigmatism-test").scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'center' 
+      });
+      setTimeout(drawLines, 300);
+    }
+
+    function drawLines() {
+      const canvas = document.getElementById("circleLines");
+      const ctx = canvas.getContext("2d");
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const radius = 120;
+      
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Medical-grade line pattern
+      ctx.strokeStyle = '#1a2332';
+      ctx.lineCap = 'round';
+      
+      for (let i = 0; i < 180; i += 15) {
+        const angle = (i * Math.PI) / 90;
+        const x = centerX + radius * Math.cos(angle);
+        const y = centerY + radius * Math.sin(angle);
+        
+        ctx.lineWidth = i % 45 === 0 ? 2.5 : 1.8;
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+      
+      // Center reference point
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, 4, 0, 2 * Math.PI);
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--primary-green');
+      ctx.fill();
+      
+      // Outer ring
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius + 5, 0, 2 * Math.PI);
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--primary-green');
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function astigYes() {
+      testResults.astigmatism = 'none';
+      document.getElementById("astig-result").innerHTML = 
+        "✅ <strong>Normal Corneal Symmetry</strong><br>No astigmatism indicators detected";
+      document.getElementById("astig-result").className = "result success";
+      setTimeout(showFinalResults, 1800);
+    }
+
+    function astigNo() {
+      testResults.astigmatism = 'detected';
+      document.getElementById("astig-result").innerHTML = 
+        "🔍 <strong>Possible Astigmatism</strong><br>Corneal irregularity suggested - professional evaluation advised";
+      document.getElementById("astig-result").className = "result warning";
+      setTimeout(showFinalResults, 1800);
+    }
+
+    function showFinalResults() {
+      currentStep = 3;
+      updateSteps(currentStep);
+      
+      const finalEl = document.getElementById("final-results");
+      const summaryEl = document.getElementById("summary");
+      
+      let summary = `
+        <div class="summary-item">
+          <span><strong>🎯 Visual Acuity</strong></span>
+          <span class="summary-status ${testResults.acuity === 'excellent' || testResults.acuity === 'minimal' ? 'status-good' : 'status-concern'}">
+            ${getAcuityDescription(testResults.acuity)}
+          </span>
+        </div>
+        <div class="summary-item">
+          <span><strong>🔍 Astigmatism Screen</strong></span>
+          <span class="summary-status ${testResults.astigmatism === 'none' ? 'status-good' : 'status-concern'}">
+            ${testResults.astigmatism === 'none' ? '✅ Not Detected' : '⚠️ Possible Signs'}
+          </span>
+        </div>
+      `;
+      
+      // Overall recommendation
+      const isGoodVision = (testResults.acuity === 'excellent' || testResults.acuity === 'minimal') && testResults.astigmatism === 'none';
+      
+      summary += `
+        <div style="margin-top: 25px; padding: 20px; border-radius: 16px; ${isGoodVision ? 'background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(34, 197, 94, 0.05)); border: 2px solid rgba(16, 185, 129, 0.2);' : 'background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(251, 191, 36, 0.05)); border: 2px solid rgba(245, 158, 11, 0.2);'}">
+          <div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 10px;">
+            ${isGoodVision ? '🎉 Overall Assessment: Excellent Vision Health' : '👨‍⚕️ Recommendation: Professional Eye Examination'}
+          </div>
+          <div style="color: var(--text-light); line-height: 1.5;">
+            ${isGoodVision ? 'Continue regular preventive eye care every 1-2 years.' : 'Schedule consultation with an eye care specialist for comprehensive evaluation and treatment options.'}
+          </div>
+        </div>
+      `;
+      
+      summaryEl.innerHTML = summary;
+      finalEl.style.display = "block";
+      finalEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function getAcuityDescription(acuity) {
+      switch(acuity) {
+        case 'excellent': return '✅ Excellent';
+        case 'minimal': return '✅ Very Good';
+        case 'mild': return '⚠️ Mild Concern';
+        case 'moderate': return '⚠️ Moderate Concern';
+        case 'significant': return '🔴 Needs Attention';
+        default: return '❓ Unknown';
+      }
+    }
+
+    function restartTest() {
+      size = 50;
+      letterIndex = 0;
+      currentStep = 1;
+      testResults = { acuity: null, astigmatism: null };
+      
+      document.getElementById("letter").textContent = letters[0];
+      document.getElementById("letter").style.fontSize = size + "px";
+      document.getElementById("size-display").textContent = "Current size: 20/20 equivalent";
+      document.getElementById("progress").style.width = "0%";
+      document.getElementById("result").style.display = "none";
+      document.getElementById("astigmatism-test").style.display = "none";
+      document.getElementById("final-results").style.display = "none";
+      document.getElementById("astig-result").innerHTML = "";
+      
+      updateSteps(currentStep);
+      
+      document.querySelector('.container').scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'start' 
+      });
+    }
+
+    // Initialize
+    updateProgress();
+  </script>
+</body>
+</html>
